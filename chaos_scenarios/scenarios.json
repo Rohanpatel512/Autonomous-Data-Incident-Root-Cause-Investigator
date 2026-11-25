@@ -1,0 +1,43 @@
+[
+    {
+        "id": 1,
+        "name": "currency_case_drift",
+        "type": "db",
+        "payload": "UPDATE raw.orders SET currency_code = LOWER(currency_code);",
+        "cleanup": "UPDATE raw.orders SET currency_code = UPPER(currency_code);",
+        "expected": {
+            "broken_table": "raw.orders",
+            "broken_column": "currency_code",
+            "root_cause": "currency_code values in raw.orders changed to lowercase ('usd', 'cad', 'gbp'), failing the case-sensitive INNER JOIN against raw.exchange_rates"
+        }
+    },
+
+    {
+        "id": 2,
+        "name": "silent_schema_drift",
+        "type": "db",
+        "payload": "ALTER TABLE raw.orders RENAME COLUMN amount TO order_amount;",
+        "cleanup": "ALTER TABLE raw.orders RENAME COLUMN order_amount TO amount;",
+        "expected": {
+            "broken_table": "raw.orders",
+            "broken_column": "amount",
+            "root_cause": "Column 'amount' in raw.orders was renamed to 'order_amount', causing daily_revenue.sql to fail compilation/execution"
+        }
+    },
+
+    {
+        "id": 3,
+        "name": "bad_status_filter_commit",
+        "type": "code",
+        "target_file": "models/daily_revenue.sql",
+        "commit_message": "Refactor daily_revenue order status filter",
+        "payload": "SELECT SUM(o.amount * e.rate_to_usd) AS revenue, o.order_date FROM {{ source('raw', 'exchange_rates') }} e INNER JOIN {{ source('raw', 'orders') }} o ON e.currency_code = o.currency_code WHERE o.order_status = 'completed' GROUP BY o.order_date",
+        "cleanup": "git reset --hard HEAD~1",
+        "expected": {
+            "broken_table": "analytics.daily_revenue",
+            "broken_column": "order_status",
+            "root_cause": "Recent commit changed WHERE filter from order_status = 'finished' to 'completed', filtering out all valid rows"
+        }
+    }
+
+]

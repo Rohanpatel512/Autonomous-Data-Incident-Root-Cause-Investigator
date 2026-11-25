@@ -1,2 +1,11 @@
 .env
-.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+target/
+dbt_packages/
+logs/
+my_dbt_project/.user.yml
+my_dbt_project/profiles.yml

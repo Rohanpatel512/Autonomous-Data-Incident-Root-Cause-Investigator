@@ -1,0 +1,13 @@
+version: 2 
+
+models:
+  - name: daily_revenue
+    columns:
+      - name: revenue
+        data_tests:
+          - not_null
+
+      - name: order_date
+        data_tests:
+          - not_null
+
