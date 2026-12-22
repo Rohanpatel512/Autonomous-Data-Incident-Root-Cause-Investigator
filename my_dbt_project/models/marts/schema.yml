@@ -1,13 +1,16 @@
 version: 2 
 
 models:
-  - name: daily_revenue
+  - name: daily_ward_alerts
     columns:
-      - name: revenue
+      - name: recorded_date
         data_tests:
           - not_null
 
-      - name: order_date
+      - name: enrolled_ward
+        data_tests:
+          - not_null 
+        
+      - name: alert_count
         data_tests:
           - not_null
-

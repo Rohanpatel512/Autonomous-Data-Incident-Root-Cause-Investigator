@@ -2,6 +2,7 @@ import json
 import subprocess
 import os 
 from pathlib import Path
+from agents.state import IncidentState
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -34,6 +35,13 @@ class ChaosEngine:
             target_file = data[scenario_id - 1]["target_file"]
 
         return self._trigger_db_build(scenario_type, scenario_payload, target_file, commit_message)
+
+    def _extract_error_details(self):
+        """
+        Extracts error details from the dbt build logs.
+        """
+
+        
 
         
 
